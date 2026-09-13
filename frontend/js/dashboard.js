@@ -62,13 +62,14 @@ function getDashboardImage(item, index = 0) {
         return `http://localhost:5000${item.image}`;
     }
 
-    const images = [
-        "https://images.unsplash.com/photo-1587145820266-a5951ee6f620?auto=format&fit=crop&w=600&q=80",
-        "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80",
-        "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=600&q=80"
-    ];
+    const images = {
+        "Scientific Calculator": "https://images.unsplash.com/photo-1587145820266-a5951ee6f620?auto=format&fit=crop&w=600&q=80",
+        "Tripod": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80"
+    };
 
-    return images[index % images.length];
+    return Object.hasOwn(images, item?.name)
+        ? images[item.name]
+        : "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#eee9e5"/><text x="120" y="125" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#665c58">No image available</text></svg>');
 }
 
 

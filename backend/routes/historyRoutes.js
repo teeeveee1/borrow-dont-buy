@@ -11,7 +11,7 @@ router.get("/borrowed", authMiddleware, async (req, res) => {
             borrower: req.user.userId,
             status: { $in: ["accepted", "returned"] }
         })
-            .populate("item", "name category deposit")
+            .populate("item", "name category deposit image")
             .populate("owner", "name email")
             .sort({ startDate: -1 });
 
