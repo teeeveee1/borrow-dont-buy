@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Shelf</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="index.html">
+        Borrow, Don't Buy.
+    </a>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a class="active" href="browse.html">Browse</a>
+        <a href="add-item.html">List an Item</a>
+        <a href="dashboard.html">Community</a>
+    </div>
+
+    <div class="nav-actions">
+        <span>⌕</span>
+        <span>♧</span>
+
+        <a href="profile.html" class="profile-circle">
+            T
+        </a>
+    </div>
+
+</nav>
+
+
+<main class="page">
+
+    <div class="container">
+
+        <h1 class="page-title">
+            The Community Shelf
+        </h1>
+
+        <p class="page-subtitle">
+            Find useful things shared by people around you.
+        </p>
+
+
+        <div class="search-bar">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search calculators, cameras, books..."
+            >
+
+            <button
+                id="searchButton"
+                class="btn btn-primary"
+                onclick="searchItems()"
+            >
+                Search
+            </button>
+
+        </div>
+
+
+        <div class="filters">
+
+            <button
+                class="filter-btn active"
+                onclick="filterCategory('')"
+            >
+                All
+            </button>
+
+            <button
+                class="filter-btn"
+                onclick="filterCategory('Books')"
+            >
+                Books
+            </button>
+
+            <button
+                class="filter-btn"
+                onclick="filterCategory('Electronics')"
+            >
+                Electronics
+            </button>
+
+            <button
+                class="filter-btn"
+                onclick="filterCategory('Travel')"
+            >
+                Travel
+            </button>
+
+            <button
+                class="filter-btn"
+                onclick="filterCategory('Tools')"
+            >
+                Tools
+            </button>
+
+            <button
+                class="filter-btn"
+                onclick="filterCategory('Sports')"
+            >
+                Sports
+            </button>
+
+            <button
+                class="filter-btn"
+                onclick="filterCategory('Study')"
+            >
+                Study
+            </button>
+
+            <button
+                class="filter-btn"
+                onclick="filterCategory('Equipment')"
+            >
+                Equipment
+            </button>
+
+            <button
+                class="filter-btn"
+                onclick="filterCategory('Others')"
+            >
+                Others
+            </button>
+
+        </div>
+
+
+        <div
+            id="itemsGrid"
+            class="items-grid"
+        >
+            <p>Loading items...</p>
+        </div>
+
+    </div>
+
+</main>
+
+
+<footer>
+    Borrow, Don't Buy.
+</footer>
+
+
+<script src="js/api.js"></script>
+<script src="js/items.js"></script>
+
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadItems();
+});
+
+
+async function filterCategory(category) {
+
+    try {
+
+        const searchInput =
+            document.getElementById("searchInput");
+
+        const search =
+            searchInput ? searchInput.value.trim() : "";
+
+        let endpoint = "/items/search?";
+
+        if (search) {
+            endpoint +=
+                `search=${encodeURIComponent(search)}&`;
+        }
+
+        if (category) {
+            endpoint +=
+                `category=${encodeURIComponent(category)}&`;
+        }
+
+        endpoint += "available=true";
+
+
+        const response =
+            await apiRequest(endpoint);
+
+        const items =
+            response.items || [];
+
+        const grid =
+            document.getElementById("itemsGrid");
+
+        grid.innerHTML = "";
+
+
+        if (!items.length) {
+
+            grid.innerHTML = `
+                <div class="empty-state">
+                    <h3>No items found.</h3>
+                    <p>Try another category or search.</p>
+                </div>
+            `;
+
+            return;
+        }
+
+
+        items.forEach((item, index) => {
+
+            grid.innerHTML +=
+                createItemCard(item, index);
+
+        });
+
+
+        document
+            .querySelectorAll(".filter-btn")
+            .forEach(button => {
+                button.classList.remove("active");
+            });
+
+
+        event.target.classList.add("active");
+
+
+    } catch (error) {
+
+        console.error(
+            "Filter error:",
+            error
+        );
+
+    }
+
+}
+
+</script>
+
+
+</body>
+</html>

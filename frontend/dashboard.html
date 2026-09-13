@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Shelf</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="index.html">
+        Borrow, Don't Buy.
+    </a>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="browse.html">Browse</a>
+        <a href="add-item.html">List an Item</a>
+        <a href="dashboard.html" class="active">Community</a>
+    </div>
+
+    <div class="nav-actions">
+        <a href="profile.html" class="profile-circle">T</a>
+    </div>
+
+</nav>
+
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="user-summary">
+
+            <div class="user-avatar" id="avatar">
+                T
+            </div>
+
+            <strong id="userName">
+                My Shelf
+            </strong>
+
+            <small id="userEmail">
+                -
+            </small>
+
+        </div>
+
+
+        <div class="sidebar-menu">
+
+            <a class="active" href="dashboard.html">
+                My Shelf
+            </a>
+
+            <a href="browse.html">
+                Browse
+            </a>
+
+            <a href="add-item.html">
+                List an Item
+            </a>
+
+            <a href="profile.html">
+                Profile
+            </a>
+
+            <a href="notifications.html">
+                Notifications
+            </a>
+
+            <a href="#" onclick="logout()">
+                Log Out
+            </a>
+
+        </div>
+
+    </aside>
+
+
+    <main class="dashboard-content">
+
+        <h1 class="page-title">
+            My Shelf
+        </h1>
+
+        <p class="page-subtitle">
+            Manage your items and keep track of your borrowing activity.
+        </p>
+
+
+        <!-- STATS -->
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div>My Items</div>
+
+                <div class="stat-number" id="myItems">
+                    0
+                </div>
+            </div>
+
+
+            <div class="stat-card">
+                <div>Borrowed</div>
+
+                <div class="stat-number" id="borrowedCount">
+                    0
+                </div>
+            </div>
+
+
+            <div class="stat-card">
+                <div>Pending Requests</div>
+
+                <div class="stat-number" id="pendingCount">
+                    0
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- MY LISTINGS -->
+
+        <div class="list-box">
+
+            <h2 class="section-title">
+                My Listings
+            </h2>
+
+            <div id="myListings">
+                Loading...
+            </div>
+
+        </div>
+
+
+        <!-- BORROW REQUESTS -->
+
+        <div class="list-box">
+
+            <h2 class="section-title">
+                Borrow Requests
+            </h2>
+
+            <div id="borrowRequests">
+                Loading...
+            </div>
+
+        </div>
+
+
+        <!-- BORROWING HISTORY -->
+
+        <div class="list-box">
+
+            <h2 class="section-title">
+                Borrowing History
+            </h2>
+
+            <div id="borrowingHistory">
+                Loading...
+            </div>
+
+        </div>
+
+
+        <!-- BORROWING TRACKER -->
+
+        <div class="list-box">
+
+            <h2 class="section-title">
+                Borrowing Tracker
+            </h2>
+
+            <p
+                id="trackingMessage"
+                style="
+                    margin-bottom:25px;
+                    color:#5f5659;
+                    font-size:14px;
+                "
+            >
+                Checking your borrowing activity...
+            </p>
+
+
+            <!-- THINGS I AM BORROWING -->
+
+            <div style="margin-bottom:30px;">
+
+                <h3
+                    style="
+                        font-family:'Fraunces',serif;
+                        font-size:22px;
+                        margin-bottom:12px;
+                    "
+                >
+                    🟢 I'm Borrowing
+                </h3>
+
+                <div id="activeList">
+                    Checking...
+                </div>
+
+            </div>
+
+
+            <!-- MY ITEMS BEING BORROWED -->
+
+            <div style="margin-bottom:30px;">
+
+                <h3
+                    style="
+                        font-family:'Fraunces',serif;
+                        font-size:22px;
+                        margin-bottom:12px;
+                    "
+                >
+                    🔵 My Items Being Borrowed
+                </h3>
+
+                <div id="lentList">
+                    Checking...
+                </div>
+
+            </div>
+
+
+            <!-- OVERDUE -->
+
+            <div style="margin-bottom:30px;">
+
+                <h3
+                    style="
+                        font-family:'Fraunces',serif;
+                        font-size:22px;
+                        margin-bottom:12px;
+                    "
+                >
+                    🔴 Overdue
+                </h3>
+
+                <div id="overdueList">
+                    Checking...
+                </div>
+
+            </div>
+
+
+            <!-- REMINDERS -->
+
+            <div>
+
+                <h3
+                    style="
+                        font-family:'Fraunces',serif;
+                        font-size:22px;
+                        margin-bottom:12px;
+                    "
+                >
+                    🔔 Return Reminders
+                </h3>
+
+                <div id="reminderList">
+                    Checking...
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    loadTracking
+);
+
+
+async function loadTracking() {
+
+    try {
+
+        /*
+         * --------------------------------
+         * THINGS I AM BORROWING
+         * --------------------------------
+         */
+
+        const activeResponse =
+            await apiRequest("/tracking/active");
+
+        const active =
+            Array.isArray(activeResponse)
+                ? activeResponse
+                : activeResponse.active || [];
+
+
+        const activeList =
+            document.getElementById("activeList");
+
+
+        if (!active.length) {
+
+            activeList.innerHTML =
+                "<p>No active borrowings.</p>";
+
+        } else {
+
+            activeList.innerHTML =
+                active.map(request => {
+
+                    const item =
+                        request.item || {};
+
+                    return `
+
+                        <div class="list-row">
+
+                            <div class="list-row-content">
+
+                                <h3>
+                                    ${item.name || "Borrowed item"}
+                                </h3>
+
+                                <small>
+                                    Due:
+                                    ${formatTrackerDate(request.dueDate)}
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+                }).join("");
+
+        }
+
+
+        /*
+         * --------------------------------
+         * MY ITEMS BEING BORROWED
+         * --------------------------------
+         *
+         * /items/requests returns ALL
+         * requests belonging to this owner.
+         *
+         * We filter it to accepted requests.
+         */
+
+        const requestResponse =
+            await apiRequest("/items/requests");
+
+        const requests =
+            Array.isArray(requestResponse)
+                ? requestResponse
+                : requestResponse.requests || [];
+
+
+        const acceptedRequests =
+            requests.filter(
+                request =>
+                    request.status === "accepted"
+            );
+
+
+        const lentList =
+            document.getElementById("lentList");
+
+
+        if (!acceptedRequests.length) {
+
+            lentList.innerHTML =
+                "<p>No one is currently borrowing your items.</p>";
+
+        } else {
+
+            lentList.innerHTML =
+                acceptedRequests.map(request => {
+
+                    const item =
+                        request.item || {};
+
+                    const borrower =
+                        request.borrower || {};
+
+
+                    return `
+
+                        <div class="list-row">
+
+                            <div class="list-row-content">
+
+                                <h3>
+                                    ${item.name || "Your item"}
+                                </h3>
+
+                                <small>
+                                    Borrowed by:
+                                    ${borrower.name || "Community member"}
+                                </small>
+
+                                <small>
+                                    Due:
+                                    ${formatTrackerDate(request.dueDate)}
+                                </small>
+
+                            </div>
+
+                            <span class="status borrowed">
+                                Borrowed
+                            </span>
+
+                        </div>
+
+                    `;
+
+                }).join("");
+
+        }
+
+
+        /*
+         * --------------------------------
+         * OVERDUE
+         * --------------------------------
+         */
+
+        const overdueResponse =
+            await apiRequest("/tracking/overdue");
+
+        const overdue =
+            Array.isArray(overdueResponse)
+                ? overdueResponse
+                : overdueResponse.overdue || [];
+
+
+        const overdueList =
+            document.getElementById("overdueList");
+
+
+        if (!overdue.length) {
+
+            overdueList.innerHTML = `
+                <p>
+                    No overdue items. You're all caught up!
+                </p>
+            `;
+
+        } else {
+
+            overdueList.innerHTML =
+                overdue.map(request => {
+
+                    const item =
+                        request.item || {};
+
+                    return `
+
+                        <div class="list-row">
+
+                            <div class="list-row-content">
+
+                                <h3>
+                                    ${item.name || "Item"}
+                                </h3>
+
+                                <small>
+                                    Due:
+                                    ${formatTrackerDate(request.dueDate)}
+                                </small>
+
+                            </div>
+
+                            <span class="status borrowed">
+                                Overdue
+                            </span>
+
+                        </div>
+
+                    `;
+
+                }).join("");
+
+        }
+
+
+        /*
+         * --------------------------------
+         * RETURN REMINDERS
+         * --------------------------------
+         */
+
+        const reminderResponse =
+            await apiRequest("/tracking/reminders");
+
+        const reminders =
+            Array.isArray(reminderResponse)
+                ? reminderResponse
+                : reminderResponse.reminders || [];
+
+
+        const reminderList =
+            document.getElementById("reminderList");
+
+
+        if (!reminders.length) {
+
+            reminderList.innerHTML = `
+                <p>
+                    No upcoming return reminders.
+                </p>
+            `;
+
+        } else {
+
+            reminderList.innerHTML =
+                reminders.map(request => {
+
+                    const item =
+                        request.item || {};
+
+                    return `
+
+                        <div class="list-row">
+
+                            <div class="list-row-content">
+
+                                <h3>
+                                    ${item.name || "Item"}
+                                </h3>
+
+                                <small>
+                                    Return by:
+                                    ${formatTrackerDate(request.dueDate)}
+                                </small>
+
+                            </div>
+
+                            <span class="status pending">
+                                Reminder
+                            </span>
+
+                        </div>
+
+                    `;
+
+                }).join("");
+
+        }
+
+
+        document.getElementById(
+            "trackingMessage"
+        ).textContent =
+            "Your borrowing activity is up to date.";
+
+
+    } catch (error) {
+
+        console.error(
+            "Tracking error:",
+            error
+        );
+
+        document.getElementById(
+            "trackingMessage"
+        ).textContent =
+            "Some tracking information could not be loaded.";
+
+    }
+
+}
+
+
+function formatTrackerDate(date) {
+
+    if (!date) {
+        return "Not specified";
+    }
+
+    return new Date(date).toLocaleDateString(
+        "en-IN"
+    );
+
+}
+
+</script>
+
+
+</body>
+</html>

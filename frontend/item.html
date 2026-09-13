@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Item Details</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a class="logo" href="index.html">Borrow, Don't Buy.</a>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a class="active" href="browse.html">Browse</a>
+        <a href="add-item.html">List an Item</a>
+        <a href="dashboard.html">Community</a>
+    </div>
+
+    <div class="nav-actions">
+        <a href="profile.html" class="profile-circle">T</a>
+    </div>
+</nav>
+
+<main class="page">
+
+    <div class="container">
+
+        <a href="browse.html">
+            ← Back to Browse
+        </a>
+
+        <br><br>
+
+        <!-- ITEM DETAILS -->
+        <div class="detail-grid">
+
+            <div class="detail-image">
+                <img
+                    id="itemImage"
+                    src=""
+                    alt="Item"
+                >
+            </div>
+
+            <div class="detail-info">
+
+                <div class="item-category" id="itemCategory">
+                    Category
+                </div>
+
+                <h1 id="itemName">
+                    Loading...
+                </h1>
+
+                <div class="detail-meta">
+                    ★ 4.8
+                    <span>·</span>
+                    <span>Community listing</span>
+                </div>
+
+                <p
+                    id="itemDescription"
+                    class="detail-description"
+                >
+                    Loading item details...
+                </p>
+
+                <div class="detail-row">
+                    <span>Deposit</span>
+                    <strong id="itemDeposit">₹0</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Availability</span>
+                    <strong id="itemAvailability">
+                        Available
+                    </strong>
+                </div>
+
+                <br>
+
+                <label>Borrow from</label>
+
+                <input
+                    type="date"
+                    id="startDate"
+                    style="padding:12px;margin:8px 0;width:100%;"
+                >
+
+                <label>Return by</label>
+
+                <input
+                    type="date"
+                    id="dueDate"
+                    style="padding:12px;margin:8px 0;width:100%;"
+                >
+
+                <div class="detail-actions">
+
+                    <button
+                        id="requestButton"
+                        class="btn btn-primary"
+                        onclick="requestItem()"
+                    >
+                        Request to Borrow
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- REVIEWS -->
+        <section class="page" style="padding-left:0;padding-right:0;">
+
+            <h2 class="section-title">
+                Reviews
+            </h2>
+
+            <div id="reviewsList">
+                Loading reviews...
+            </div>
+
+            <div class="home-section">
+
+                <h2 class="section-title">
+                    Leave a Review
+                </h2>
+
+                <form id="reviewForm">
+
+                    <label for="reviewRating">
+                        Rating
+                    </label>
+
+                    <select
+                        id="reviewRating"
+                        required
+                        style="padding:12px;margin:8px 0;width:100%;"
+                    >
+                        <option value="">Select a rating</option>
+                        <option value="5">★★★★★ 5</option>
+                        <option value="4">★★★★☆ 4</option>
+                        <option value="3">★★★☆☆ 3</option>
+                        <option value="2">★★☆☆☆ 2</option>
+                        <option value="1">★☆☆☆☆ 1</option>
+                    </select>
+
+                    <label for="reviewComment">
+                        Comment
+                    </label>
+
+                    <textarea
+                        id="reviewComment"
+                        required
+                        rows="4"
+                        placeholder="Share your experience..."
+                        style="padding:12px;margin:8px 0;width:100%;"
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Submit Review
+                    </button>
+
+                </form>
+
+                <p id="reviewMessage"></p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/items.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+    loadItemDetails();
+    loadReviews();
+});
+
+async function loadReviews() {
+
+    const params = new URLSearchParams(window.location.search);
+    const itemId = params.get("id");
+
+    const reviewsList = document.getElementById("reviewsList");
+
+    if (!itemId) {
+        reviewsList.innerHTML = "<p>No item selected.</p>";
+        return;
+    }
+
+    try {
+
+        const response = await apiRequest(`/reviews/${itemId}`);
+
+        const reviews = Array.isArray(response)
+            ? response
+            : response.reviews || [];
+
+        if (!reviews.length) {
+            reviewsList.innerHTML =
+                "<p>No reviews yet. Be the first to review this item!</p>";
+            return;
+        }
+
+        reviewsList.innerHTML = reviews.map(review => {
+
+            const reviewer = review.reviewer || {};
+
+            return `
+                <div class="how-card">
+
+                    <h3>
+                        ${reviewer.name || "Community Member"}
+                    </h3>
+
+                    <p>
+                        ${"★".repeat(review.rating)}
+                        ${"☆".repeat(5 - review.rating)}
+                    </p>
+
+                    <p>
+                        ${review.comment || ""}
+                    </p>
+
+                </div>
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        console.error("Reviews error:", error);
+
+        reviewsList.innerHTML =
+            "<p>Could not load reviews.</p>";
+    }
+}
+
+document.getElementById("reviewForm").addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const params = new URLSearchParams(window.location.search);
+    const itemId = params.get("id");
+
+    const rating = Number(
+        document.getElementById("reviewRating").value
+    );
+
+    const comment =
+        document.getElementById("reviewComment").value.trim();
+
+    const message =
+        document.getElementById("reviewMessage");
+
+    if (!itemId) {
+        message.textContent = "No item selected.";
+        return;
+    }
+
+    try {
+
+        const response = await apiRequest(`/reviews/${itemId}`, {
+            method: "POST",
+            body: JSON.stringify({
+                rating,
+                comment
+            })
+        });
+
+        message.textContent =
+            response.message || "Review submitted successfully.";
+
+        document.getElementById("reviewForm").reset();
+
+        await loadReviews();
+
+    } catch (error) {
+
+        console.error("Review submission error:", error);
+
+        message.textContent =
+            error.message || "Could not submit review.";
+    }
+
+});
+
+</script>
+
+</body>
+</html>

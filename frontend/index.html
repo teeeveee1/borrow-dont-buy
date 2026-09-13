@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borrow, Don't Buy.</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <a class="logo" href="index.html">Borrow, Don't Buy.</a>
+
+    <div class="nav-links">
+        <a class="active" href="index.html">Home</a>
+        <a href="browse.html">Browse</a>
+        <a href="add-item.html">List an Item</a>
+        <a href="dashboard.html">Community</a>
+    </div>
+
+    <div class="nav-actions">
+        <a href="browse.html" class="icon-btn">⌕</a>
+        <a href="dashboard.html" class="icon-btn">♧</a>
+        <a href="profile.html" class="profile-circle">T</a>
+    </div>
+</nav>
+
+<section class="hero">
+
+    <div>
+        <h1>
+            Borrow.<br>
+            Don't Buy.
+        </h1>
+
+        <p>
+            Why buy something you'll only use twice?
+            Lend what you aren't using, borrow what you
+            need, and keep useful things in circulation.
+        </p>
+
+        <a href="browse.html" class="btn btn-primary">
+            Browse the Community Shelf →
+        </a>
+    </div>
+
+    <div class="hero-image">
+        <img
+            src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?auto=format&fit=crop&w=1000&q=85"
+            alt="Books and everyday objects"
+        >
+    </div>
+
+</section>
+
+<section class="how-section">
+
+    <div class="container">
+
+        <h2 class="section-title">How It Works</h2>
+
+        <div class="how-grid">
+
+            <div class="how-card">
+                <div class="step-number">01</div>
+                <h3>Find it</h3>
+                <p>
+                    Search for something you need
+                    from your community.
+                </p>
+            </div>
+
+            <div class="how-card">
+                <div class="step-number">02</div>
+                <h3>Request it</h3>
+                <p>
+                    Send a borrowing request
+                    to the owner.
+                </p>
+            </div>
+
+            <div class="how-card">
+                <div class="step-number">03</div>
+                <h3>Return it</h3>
+                <p>
+                    Use it, return it on time,
+                    and keep things circulating.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="page">
+    <div class="container">
+
+        <h2 class="section-title">
+            Things people are sharing
+        </h2>
+
+        <div id="itemsGrid" class="items-grid"></div>
+
+    </div>
+</section>
+
+<footer>
+    Borrow, Don't Buy. · A community lending platform.
+</footer>
+
+<script src="js/api.js"></script>
+<script src="js/items.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>List an Item</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="index.html">
+        Borrow, Don't Buy.
+    </a>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="browse.html">Browse</a>
+        <a class="active" href="add-item.html">
+            List an Item
+        </a>
+        <a href="dashboard.html">Community</a>
+    </div>
+
+    <div class="nav-actions">
+        <a href="profile.html" class="profile-circle">
+            T
+        </a>
+    </div>
+
+</nav>
+
+<main class="page">
+
+    <div class="container">
+
+        <h1 class="page-title">
+            Add to the Shelf
+        </h1>
+
+        <p class="page-subtitle">
+            What are you sharing with the community?
+        </p>
+
+        <div class="form-container">
+
+            <form id="addItemForm" onsubmit="addItem(event)">
+
+                <div class="form-group">
+
+                    <label>Item Name *</label>
+
+                    <input
+                        id="name"
+                        type="text"
+                        required
+                        placeholder="e.g. Scientific Calculator"
+                    >
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Category *</label>
+
+                    <select id="category" required>
+
+                        <option value="">
+                            Select category
+                        </option>
+
+                        <option value="Books">
+                            Books
+                        </option>
+
+                        <option value="Electronics">
+                            Electronics
+                        </option>
+
+                        <option value="Travel">
+                            Travel
+                        </option>
+
+                        <option value="Tools">
+                            Tools
+                        </option>
+
+                        <option value="Sports">
+                            Sports
+                        </option>
+
+                        <option value="Study Materials">
+                            Study Materials
+                        </option>
+
+                        <option value="Others">
+                            Others
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Description *</label>
+
+                    <textarea
+                        id="description"
+                        required
+                        placeholder="Tell others about the item, its condition, and anything they should know."
+                    ></textarea>
+
+                </div>
+
+                <div class="form-group">
+    <label>Item Image</label>
+
+    <input
+        id="image"
+        type="file"
+        accept="image/*"
+    >
+
+    <small style="display:block;margin-top:6px;color:#777;">
+        Upload a clear photo of the item.
+    </small>
+</div>
+
+                <div class="form-group">
+
+                    <label>Refundable Deposit (₹)</label>
+
+                    <input
+                        id="deposit"
+                        type="number"
+                        min="0"
+                        value="0"
+                        placeholder="300"
+                    >
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Add to Shelf
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/items.js"></script>
+
+</body>
+</html>

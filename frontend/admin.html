@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard · Borrow, Don't Buy.</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="index.html">
+        Borrow, Don't Buy.
+    </a>
+
+    <div class="nav-links">
+
+        <a href="index.html">Home</a>
+
+        <a href="browse.html">Browse</a>
+
+        <a href="add-item.html">List an Item</a>
+
+        <a href="dashboard.html">Community</a>
+
+    </div>
+
+    <div class="nav-actions">
+
+        <a href="browse.html" class="icon-btn">⌕</a>
+
+        <a href="notifications.html" class="icon-btn">♧</a>
+
+        <a href="profile.html" class="profile-circle">T</a>
+
+    </div>
+
+</nav>
+
+
+<main class="page">
+
+    <div class="container">
+
+        <p class="eyebrow">
+            ADMIN
+        </p>
+
+        <h1 class="section-title">
+            Community overview
+        </h1>
+
+
+        <!-- STATISTICS -->
+
+        <div class="feature-grid">
+
+            <div class="feature-card">
+
+                <span class="feature-number">
+                    USERS
+                </span>
+
+                <h3 id="userCount">—</h3>
+
+                <p>
+                    Registered community members
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <span class="feature-number">
+                    ITEMS
+                </span>
+
+                <h3 id="itemCount">—</h3>
+
+                <p>
+                    Items listed on the platform
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <span class="feature-number">
+                    REQUESTS
+                </span>
+
+                <h3 id="requestCount">—</h3>
+
+                <p>
+                    Borrowing requests
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <span class="feature-number">
+                    ACTIVE
+                </span>
+
+                <h3 id="activeCount">—</h3>
+
+                <p>
+                    Active borrowings
+                </p>
+
+            </div>
+
+
+            <div class="feature-card">
+
+                <span class="feature-number">
+                    REVIEWS
+                </span>
+
+                <h3 id="reviewCount">—</h3>
+
+                <p>
+                    Community reviews
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- USERS -->
+
+        <section class="home-section">
+
+            <h2 class="section-title">
+                Users
+            </h2>
+
+            <div id="usersList">
+                Loading users...
+            </div>
+
+        </section>
+
+
+        <!-- ITEMS -->
+
+        <section class="home-section">
+
+            <h2 class="section-title">
+                Listed Items
+            </h2>
+
+            <div id="itemsList">
+                Loading items...
+            </div>
+
+        </section>
+
+
+        <p id="adminMessage"></p>
+
+    </div>
+
+</main>
+
+
+<footer>
+    Borrow, Don't Buy. · Admin Dashboard.
+</footer>
+
+
+<script src="js/api.js"></script>
+
+<script>
+
+async function loadAdminDashboard() {
+
+    const message = document.getElementById("adminMessage");
+
+    try {
+
+        /*
+         * GET ADMIN STATISTICS
+         */
+
+        const dashboard =
+            await apiRequest("/admin/dashboard");
+
+        const stats =
+            dashboard.statistics;
+
+
+        document.getElementById("userCount").textContent =
+            stats.totalUsers;
+
+        document.getElementById("itemCount").textContent =
+            stats.totalItems;
+
+        document.getElementById("requestCount").textContent =
+            stats.totalRequests;
+
+        document.getElementById("activeCount").textContent =
+            stats.activeBorrowings;
+
+        document.getElementById("reviewCount").textContent =
+            stats.totalReviews;
+
+
+        /*
+         * GET ALL USERS
+         */
+
+        const usersResponse =
+            await apiRequest("/admin/users");
+
+        const users =
+            usersResponse.users || [];
+
+
+        const usersList =
+            document.getElementById("usersList");
+
+
+        if (users.length === 0) {
+
+            usersList.innerHTML =
+                "<p>No users found.</p>";
+
+        } else {
+
+            usersList.innerHTML =
+                users.map(user => `
+
+                    <div class="how-card">
+
+                        <h3>
+                            ${user.name || "Unnamed User"}
+                        </h3>
+
+                        <p>
+                            ${user.email || ""}
+                        </p>
+
+                    </div>
+
+                `).join("");
+
+        }
+
+
+        /*
+         * GET ALL ITEMS
+         */
+
+        const itemsResponse =
+            await apiRequest("/admin/items");
+
+        const items =
+            itemsResponse.items || [];
+
+
+        const itemsList =
+            document.getElementById("itemsList");
+
+
+        if (items.length === 0) {
+
+            itemsList.innerHTML =
+                "<p>No items found.</p>";
+
+        } else {
+
+            itemsList.innerHTML =
+                items.map(item => `
+
+                    <div class="how-card">
+
+                        <h3>
+                            ${item.name || "Unnamed Item"}
+                        </h3>
+
+                        <p>
+                            ${item.category || "Uncategorized"}
+                        </p>
+
+                    </div>
+
+                `).join("");
+
+        }
+
+
+    } catch (error) {
+
+        console.error("Admin dashboard error:", error);
+
+        message.textContent =
+            error.message ||
+            "Admin dashboard could not be loaded.";
+
+    }
+
+}
+
+
+/*
+ * START DASHBOARD
+ */
+
+loadAdminDashboard();
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="index.html">
+        Borrow, Don't Buy.
+    </a>
+
+    <div class="nav-links">
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="browse.html">
+            Browse
+        </a>
+
+        <a href="add-item.html">
+            List an Item
+        </a>
+
+        <a href="dashboard.html">
+            Community
+        </a>
+
+    </div>
+
+    <div class="nav-actions">
+
+        <a
+            href="profile.html"
+            class="profile-circle"
+        >
+            T
+        </a>
+
+    </div>
+
+</nav>
+
+
+<main class="page">
+
+    <div class="container">
+
+        <h1 class="page-title">
+            Notifications
+        </h1>
+
+        <p class="page-subtitle">
+            Keep up with your borrowing and lending activity.
+        </p>
+
+
+        <div class="list-box">
+
+            <div
+                id="notificationsList"
+                class="notifications-list"
+            >
+                Loading notifications...
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<footer>
+    Borrow, Don't Buy.
+</footer>
+
+
+<script src="js/api.js"></script>
+
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    loadNotifications
+);
+
+
+async function loadNotifications() {
+
+    try {
+
+        requireLogin();
+
+        const response =
+            await apiRequest(
+                "/notifications"
+            );
+
+        const notifications =
+            Array.isArray(response)
+                ? response
+                : response.notifications || [];
+
+        const container =
+            document.getElementById(
+                "notificationsList"
+            );
+
+        container.innerHTML = "";
+
+
+        if (!notifications.length) {
+
+            container.innerHTML = `
+                <div class="empty-state">
+
+                    <h3>
+                        You're all caught up!
+                    </h3>
+
+                    <p>
+                        No notifications yet.
+                    </p>
+
+                </div>
+            `;
+
+            return;
+        }
+
+
+        notifications.forEach(
+            notification => {
+
+                const date =
+                    notification.createdAt
+                        ? new Date(
+                            notification.createdAt
+                        ).toLocaleString("en-IN")
+                        : "";
+
+
+                container.innerHTML += `
+
+                    <div
+                        class="notification ${notification.isRead ? "" : "unread"}"
+                        style="
+                            padding: 22px 0;
+                            border-bottom: 1px solid var(--nickel);
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: 25px;
+                        "
+                    >
+
+                        <div
+                            style="
+                                display: flex;
+                                align-items: flex-start;
+                                gap: 15px;
+                                flex: 1;
+                            "
+                        >
+
+                            <div
+                                style="
+                                    width: 38px;
+                                    height: 38px;
+                                    min-width: 38px;
+                                    border-radius: 50%;
+                                    background: var(--pink);
+                                    display: grid;
+                                    place-items: center;
+                                    font-size: 16px;
+                                "
+                            >
+                                ♧
+                            </div>
+
+
+                            <div>
+
+                                <strong
+                                    style="
+                                        display: block;
+                                        font-size: 15px;
+                                        margin-bottom: 5px;
+                                    "
+                                >
+                                    ${notification.message}
+                                </strong>
+
+                                <small
+                                    style="
+                                        color: #766d70;
+                                        font-size: 12px;
+                                    "
+                                >
+                                    ${date}
+                                </small>
+
+                            </div>
+
+                        </div>
+
+
+                        ${
+                            notification.isRead
+                                ? `
+                                    <span
+                                        style="
+                                            font-size: 12px;
+                                            color: var(--success);
+                                            white-space: nowrap;
+                                        "
+                                    >
+                                        Read
+                                    </span>
+                                `
+                                : `
+                                    <button
+                                        class="btn btn-secondary"
+                                        onclick="markAsRead('${notification._id}')"
+                                    >
+                                        Mark as read
+                                    </button>
+                                `
+                        }
+
+                    </div>
+
+                `;
+            }
+        );
+
+
+        /*
+         * Remove the border from the
+         * final notification.
+         */
+
+        const rows =
+            container.querySelectorAll(
+                ".notification"
+            );
+
+        if (rows.length) {
+
+            rows[rows.length - 1].style.borderBottom =
+                "none";
+        }
+
+
+    } catch (error) {
+
+        console.error(
+            "Notifications error:",
+            error
+        );
+
+        document.getElementById(
+            "notificationsList"
+        ).innerHTML = `
+
+            <div class="empty-state">
+
+                <h3>
+                    Could not load notifications.
+                </h3>
+
+                <p>
+                    ${error.message}
+                </p>
+
+            </div>
+
+        `;
+    }
+}
+
+
+async function markAsRead(notificationId) {
+
+    try {
+
+        await apiRequest(
+            `/notifications/${notificationId}/read`,
+            {
+                method: "PUT"
+            }
+        );
+
+        await loadNotifications();
+
+    } catch (error) {
+
+        alert(error.message);
+    }
+}
+
+</script>
+
+
+</body>
+</html>

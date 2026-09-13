@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile | Borrow, Don't Buy</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+
+    <a class="logo" href="index.html">
+        Borrow, Don't Buy.
+    </a>
+
+    <div class="nav-links">
+
+        <a href="index.html">Home</a>
+
+        <a href="browse.html">Browse</a>
+
+        <a href="add-item.html">List an Item</a>
+
+        <a href="dashboard.html">Community</a>
+
+    </div>
+
+    <div class="nav-actions">
+
+        <a href="profile.html" class="profile-circle">
+            T
+        </a>
+
+    </div>
+
+</nav>
+
+
+<main class="page">
+
+    <div class="container">
+
+        <h1 class="page-title">
+            My Profile
+        </h1>
+
+        <p class="page-subtitle">
+            Manage your account information.
+        </p>
+
+
+        <!-- PROFILE -->
+
+        <div class="list-box">
+
+            <h2 class="section-title">
+                Account Details
+            </h2>
+
+            <form id="profileForm">
+
+                <div class="form-group">
+
+                    <label for="name">
+                        Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        disabled
+                    >
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Save Changes
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- PASSWORD -->
+
+        <div class="list-box">
+
+            <h2 class="section-title">
+                Change Password
+            </h2>
+
+            <form id="passwordForm">
+
+                <div class="form-group">
+
+                    <label for="currentPassword">
+                        Current Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="currentPassword"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="newPassword">
+                        New Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="newPassword"
+                        required
+                    >
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    class="btn btn-primary"
+                >
+                    Change Password
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- LOGOUT -->
+
+        <div class="list-box">
+
+            <h2 class="section-title">
+                Account
+            </h2>
+
+            <button
+                class="btn btn-secondary"
+                onclick="logout()"
+            >
+                Log Out
+            </button>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<footer>
+    Borrow, Don't Buy.
+</footer>
+
+
+<script src="js/api.js"></script>
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    loadProfile
+);
+
+
+async function loadProfile() {
+
+    try {
+
+        requireLogin();
+
+        const response =
+            await apiRequest("/users/profile");
+
+        const user =
+            response.user || response;
+
+        document.getElementById("name").value =
+            user.name || "";
+
+        document.getElementById("email").value =
+            user.email || "";
+
+    } catch (error) {
+
+        console.error(
+            "Profile loading error:",
+            error
+        );
+
+        alert(
+            "Could not load profile: " +
+            error.message
+        );
+    }
+}
+
+
+document.getElementById(
+    "profileForm"
+).addEventListener(
+    "submit",
+    async function (event) {
+
+        event.preventDefault();
+
+        try {
+
+            const name =
+                document
+                    .getElementById("name")
+                    .value
+                    .trim();
+
+            if (!name) {
+
+                alert(
+                    "Please enter your name."
+                );
+
+                return;
+            }
+
+            const response =
+                await apiRequest(
+                    "/users/profile",
+                    {
+                        method: "PUT",
+
+                        body: JSON.stringify({
+                            name: name
+                        })
+                    }
+                );
+
+            alert(
+                response.message ||
+                "Profile updated successfully!"
+            );
+
+
+            const storedUser =
+                getUser() || {};
+
+            storedUser.name = name;
+
+            localStorage.setItem(
+                "user",
+                JSON.stringify(storedUser)
+            );
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+
+    }
+);
+
+
+document.getElementById(
+    "passwordForm"
+).addEventListener(
+    "submit",
+    async function (event) {
+
+        event.preventDefault();
+
+        try {
+
+            const currentPassword =
+                document.getElementById(
+                    "currentPassword"
+                ).value;
+
+            const newPassword =
+                document.getElementById(
+                    "newPassword"
+                ).value;
+
+
+            if (
+                !currentPassword ||
+                !newPassword
+            ) {
+
+                alert(
+                    "Please fill in both password fields."
+                );
+
+                return;
+            }
+
+
+            const response =
+                await apiRequest(
+                    "/users/change-password",
+                    {
+                        method: "PUT",
+
+                        body: JSON.stringify({
+                            currentPassword,
+                            newPassword
+                        })
+                    }
+                );
+
+
+            alert(
+                response.message ||
+                "Password changed successfully!"
+            );
+
+
+            document
+                .getElementById("passwordForm")
+                .reset();
+
+        } catch (error) {
+
+            alert(error.message);
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+
+</html>
